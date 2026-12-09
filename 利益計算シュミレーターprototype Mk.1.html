@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>利益計算シミュレーター</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131f31;--panel2:#1a2940;--line:#2b3b53;--text:#eef4ff;--muted:#9aabc2;--cyan:#54d6e8;--green:#54d69a;--red:#ff7887;--yellow:#f4c96b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#18304b 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:auto;padding:28px 18px 54px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.18em;font-weight:800}.top h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:7px 0}.sub{color:var(--muted);margin:0}.tag{border:1px solid #356078;color:var(--cyan);border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap}
+.layout{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);gap:18px}.panel{background:linear-gradient(145deg,#17263a,#111c2c);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 14px 40px #0003}.panel h2{font-size:17px;margin:0 0 16px}.section{margin-top:20px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input{width:100%;background:#0b1524;border:1px solid #354963;color:var(--text);padding:11px 12px;border-radius:10px;font:inherit;outline:none}.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #54d6e822}.unit{position:relative}.unit:after{content:"円";position:absolute;right:12px;top:9px;color:var(--muted);pointer-events:none}.unit input{padding-right:38px}
+.rangehead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 5px}.rangehead label{color:var(--muted);font-size:13px}.rangehead strong{font-size:18px;color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--cyan)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#0b1727;border:1px solid #263a52;border-radius:13px;padding:14px}.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:clamp(20px,3vw,27px);font-weight:800;letter-spacing:-.03em;margin-top:4px}.metric small{font-size:11px;color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.cyan{color:var(--cyan)}
+.status{margin-top:12px;padding:10px 13px;border-radius:10px;background:#203b37;color:var(--green);font-weight:700}.status.loss{background:#402630;color:#ff9aa5}
+.formula{background:#0b1524;border:1px dashed #3c5872;border-radius:12px;padding:14px;margin-top:14px;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.formula b{color:var(--cyan)}
+.chartbox{margin-top:15px;background:#0b1524;border-radius:13px;padding:12px}.charttitle{font-size:13px;color:var(--muted);margin:0 0 8px}.chart{width:100%;height:260px;display:block}.legend{display:flex;gap:16px;color:var(--muted);font-size:12px;flex-wrap:wrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--cyan)}.dot.zero{background:#f4c96b}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.btn{border:1px solid #3a5872;background:#1b3047;color:var(--text);padding:9px 13px;border-radius:10px;font-weight:700;cursor:pointer}.btn.primary{background:var(--cyan);color:#06131c;border-color:var(--cyan)}.btn:hover{filter:brightness(1.12)}
+.tablewrap{overflow-x:auto;margin-top:14px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid #2a3b52;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+.note{font-size:12px;color:var(--muted);margin-top:14px}.footer{text-align:center;color:#73869e;font-size:12px;margin-top:24px}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.top{align-items:flex-start}.fields{gap:10px}.panel{padding:16px}}
+@media(max-width:390px){.fields{grid-template-columns:1fr}.tag{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="eyebrow">BUSINESS × MATHEMATICS</div><h1>利益計算シミュレーター</h1><p class="sub">数字を変えて、利益・損益分岐点・黒字になる条件を確かめる。</p></div><div class="tag">PROFITIA Ver.1.5</div></header>
+<main class="layout">
+<section class="panel">
+<h2>01　販売条件を入力</h2>
+<div class="fields">
+<div class="field"><label for="price">販売価格（1個あたり）</label><div class="unit"><input id="price" type="number" min="0" step="10" value="1500"></div></div>
+<div class="field"><label for="materials">材料費（1個あたり）</label><div class="unit"><input id="materials" type="number" min="0" step="10" value="300"></div></div>
+<div class="field"><label for="labor">制作報酬（1個あたり）</label><div class="unit"><input id="labor" type="number" min="0" step="10" value="500"></div></div>
+<div class="field"><label for="fee">販売手数料（1個あたり）</label><div class="unit"><input id="fee" type="number" min="0" step="10" value="150"></div></div>
+<div class="field"><label for="shipping">送料・梱包費（1個あたり）</label><div class="unit"><input id="shipping" type="number" min="0" step="10" value="200"></div></div>
+<div class="field"><label for="fixed">月間固定費</label><div class="unit"><input id="fixed" type="number" min="0" step="100" value="5000"></div></div>
+</div>
+<div class="rangehead"><label for="units">月間販売個数</label><strong><span id="unitsLabel">20</span> 個</strong></div>
+<input id="units" type="range" min="0" max="200" step="1" value="20">
+<div class="actions"><button class="btn primary" id="reset">初期設定に戻す</button><button class="btn" id="example">例：販売数50個</button></div>
+<p class="note"></p>
+</section>
+<section class="panel">
+<h2>02　シミュレーション結果</h2>
+<div class="metrics">
+<div class="metric"><div class="k">月間利益</div><div class="v" id="profit">2,000円</div><small id="profitState">黒字</small></div>
+<div class="metric"><div class="k">商品1個あたりの利益</div><div class="v cyan" id="margin">350円</div><small>限界利益（販売価格 − 変動費）</small></div>
+<div class="metric"><div class="k">損益分岐点</div><div class="v" id="bep">14.29個</div><small id="bepRound">15個で黒字</small></div>
+<div class="metric"><div class="k">月間売上</div><div class="v" id="sales">30,000円</div><small>販売価格 × 販売個数</small></div>
+</div>
+<div class="status" id="status">現在の条件では黒字です。</div>
+<div class="formula"><div>月間利益 y ＝ (販売価格 − 変動費) × 販売個数 − 固定費</div><div id="equation"><b>y = 350x − 5000</b></div></div>
+<div class="chartbox"><p class="charttitle">販売個数と月間利益の関係（一次関数）</p><svg class="chart" id="chart" viewBox="0 0 620 260" role="img" aria-label="販売個数と月間利益のグラフ"></svg><div class="legend"><span><i class="dot"></i>月間利益</span><span><i class="dot zero"></i>利益0円（損益分岐点）</span></div></div>
+</section>
+</main>
+<section class="panel section">
+<h2>03　販売個数ごとの利益を比較</h2>
+<div class="tablewrap"><table><thead><tr><th>販売個数</th><th>売上</th><th>費用合計</th><th>月間利益</th><th>判定</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note"></p>
+</section>
+<div class="footer"></div>
+</div>
+<script>
+const ids=['price','materials','labor','fee','shipping','fixed'];
+const $=id=>document.getElementById(id);
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const val=id=>Math.max(0,Number($(id).value)||0);
+function update(){
+ const p=val('price'),m=val('materials'),l=val('labor'),f=val('fee'),s=val('shipping'),fixed=val('fixed'),x=Number($('units').value);
+ const variable=m+l+f+s, a=p-variable, profit=a*x-fixed, sales=p*x, total=variable*x+fixed;
+ $('unitsLabel').textContent=x;
+ $('profit').textContent=yen(profit);$('profit').className='v '+(profit>=0?'green':'red');
+ $('profitState').textContent=profit>0?'黒字':profit===0?'利益0円':'赤字';
+ $('margin').textContent=yen(a);$('sales').textContent=yen(sales);
+ $('equation').innerHTML='<b>y = '+a.toLocaleString('ja-JP')+'x '+(fixed? '− '+fixed.toLocaleString('ja-JP'):'')+'</b>';
+ if(a>0){const b=fixed/a;$('bep').textContent=b.toFixed(2)+'個';$('bepRound').textContent=Math.ceil(b)+'個以上で黒字';}
+ else{$('bep').textContent='算出不可';$('bepRound').textContent='限界利益が0円以下';}
+ $('status').textContent=a<=0?'1個あたりの利益が0円以下です。価格や費用を見直す必要があります。':profit>0?'現在の条件では黒字です。':'現在の条件では赤字または利益0円です。';
+ $('status').className='status'+(profit<0||a<=0?' loss':'');
+ const points=[0,5,10,15,20,25,30,40,50,60,80,100,120,150,200].map(n=>({x:n,y:a*n-fixed}));
+ $('rows').innerHTML=[0,5,10,14,15,20,30,50,100].map(n=>{let q=a*n-fixed;return `<tr><td>${n}個</td><td>${yen(p*n)}</td><td>${yen(variable*n+fixed)}</td><td class="${q>=0?'green':'red'}">${yen(q)}</td><td>${q>0?'黒字':q===0?'利益0円':'赤字'}</td></tr>`}).join('');
+ draw(points,a,fixed,x);
+}
+function draw(points,a,fixed,x){
+ const svg=$('chart'),W=620,H=260,L=65,R=18,T=14,B=38,iw=W-L-R,ih=H-T-B;
+ const ys=points.map(p=>p.y);let min=Math.min(0,...ys),max=Math.max(0,...ys);if(min===max){min-=1000;max+=1000}
+ const pad=(max-min)*.12;min-=pad;max+=pad;
+ const sx=n=>L+n/200*iw,sy=n=>T+(max-n)/(max-min)*ih;
+ let out='';
+ for(let i=0;i<=4;i++){let v=min+(max-min)*i/4,y=sy(v);out+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="#293d55" stroke-width="1"/><text x="${L-9}" y="${y+4}" text-anchor="end" fill="#91a5bf" font-size="10">${Math.round(v).toLocaleString('ja-JP')}</text>`}
+ for(let n=0;n<=200;n+=50){let x0=sx(n);out+=`<line x1="${x0}" y1="${T}" x2="${x0}" y2="${H-B}" stroke="#20334a"/><text x="${x0}" y="${H-13}" text-anchor="middle" fill="#91a5bf" font-size="11">${n}</text>`}
+ out+=`<text x="${W-18}" y="${H-13}" text-anchor="end" fill="#91a5bf" font-size="10">販売個数（個）</text>`;
+ if(min<=0&&max>=0){let zy=sy(0);out+=`<line x1="${L}" y1="${zy}" x2="${W-R}" y2="${zy}" stroke="#f4c96b" stroke-dasharray="5 4" stroke-width="1.5"/>`}
+ out+=`<line x1="${sx(0)}" y1="${sy(-fixed)}" x2="${sx(200)}" y2="${sy(a*200-fixed)}" stroke="#54d6e8" stroke-width="3" stroke-linecap="round"/>`;
+ let cx=sx(x),cy=sy(a*x-fixed);out+=`<circle cx="${cx}" cy="${cy}" r="5.5" fill="#54d6e8" stroke="#e8fcff" stroke-width="2"/>`;
+ if(a>0&&fixed/a<=200){let bx=sx(fixed/a),by=sy(0);out+=`<circle cx="${bx}" cy="${by}" r="4.5" fill="#f4c96b"/><text x="${Math.min(bx+7,W-100)}" y="${by-9}" fill="#f4c96b" font-size="10">損益分岐点</text>`}
+ svg.innerHTML=out;
+}
+ids.forEach(id=>$(id).addEventListener('input',update));$('units').addEventListener('input',update);
+$('reset').addEventListener('click',()=>{[1500,300,500,150,200,5000].forEach((v,i)=>$(ids[i]).value=v);$('units').value=20;update()});
+$('example').addEventListener('click',()=>{$('units').value=50;update()});
+update();
+</script>
+</body></html>
